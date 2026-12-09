@@ -1,0 +1,235 @@
+# hobby-finder
+My personal hobby recommendation website
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIND YOUR HOBBY</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2eb;color:#292b23;font-family:'Noto Sans KR',sans-serif}
+header{padding:24px 7%;border-bottom:1px solid #e5e0d5;display:flex;justify-content:space-between;font-size:12px;letter-spacing:2px}
+.logo{font-weight:700}
+main{max-width:800px;margin:auto;padding:60px 22px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#777b54;font-weight:700}
+h1{font-family:'Playfair Display',serif;font-size:clamp(45px,10vw,76px);font-weight:500;line-height:1.1;margin:20px 0}
+h1 span{color:#777b54;font-style:italic}
+p{line-height:1.9;color:#858477;font-size:14px}
+.hero{width:100%;height:260px;object-fit:cover;margin:25px 0}
+button{background:#292b23;color:white;border:1px solid #292b23;padding:14px 23px;font-size:13px;cursor:pointer;font-family:inherit}
+button:hover{background:#777b54;border-color:#777b54}
+button:disabled{opacity:.35;cursor:not-allowed}
+.hidden{display:none!important}
+.panel{background:#fffdf8;border:1px solid #e5e0d5;padding:28px;margin-top:25px}
+.progress-info{display:flex;justify-content:space-between;font-size:12px;color:#858477;margin-bottom:12px}
+.progress{height:3px;background:#e5e0d5}
+.bar{height:3px;background:#777b54;width:0;transition:.3s}
+.question{font-size:22px;line-height:1.6;margin:30px 0}
+.options{display:grid;gap:10px}
+.option{background:transparent;color:#292b23;border:1px solid #e5e0d5;text-align:left;line-height:1.6}
+.option.selected{background:#eeeee4;border-color:#777b54}
+.nav{display:flex;justify-content:space-between;margin-top:25px}
+.result-type{font-family:'Playfair Display',serif;font-size:44px;color:#777b54;margin:15px 0}
+.hobby-list{display:grid;gap:12px;margin-top:20px}
+.hobby{background:#fffdf8;border:1px solid #e5e0d5;padding:20px}
+.hobby h3{margin:8px 0}
+.hobby p{margin:0}
+.tag{font-size:10px;letter-spacing:2px;color:#777b54}
+footer{text-align:center;border-top:1px solid #e5e0d5;padding:30px;color:#858477;font-size:10px;letter-spacing:2px}
+@media(max-width:600px){main{padding:40px 18px}.hero{height:200px}.panel{padding:20px}.question{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">FIND YOUR HOBBY.</div>
+<div>PERSONAL DISCOVERY</div>
+</header>
+
+<main>
+<section id="home">
+<div class="eyebrow">A LITTLE DISCOVERY ABOUT YOURSELF</div>
+<h1>Find your<br><span>own hobby.</span></h1>
+<p>나의 성향을 알아보고 새로운 즐거움을 발견해 보세요.<br>당신의 일상에 어울리는 취미를 찾아드립니다.</p>
+<img class="hero" src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1200" alt="라이프스타일">
+<div class="eyebrow">12 QUESTIONS · 3 MINUTES</div>
+<br><br>
+<button onclick="startQuiz()">검사 시작하기 →</button>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="eyebrow">DISCOVER YOURSELF</div>
+<div class="panel">
+<div class="progress-info">
+<span id="number"></span><span id="percent"></span>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+<div class="nav">
+<button onclick="previous()">이전</button>
+<button id="next" onclick="next()" disabled>다음 →</button>
+</div>
+</div>
+</section>
+
+<section id="result" class="hidden">
+<div class="eyebrow">YOUR PERSONAL HOBBY REPORT</div>
+<div class="panel">
+<div class="tag">YOUR MAIN TYPE</div>
+<div class="result-type" id="type"></div>
+<h2 id="title"></h2>
+<p id="description"></p>
+<div class="tag">RECOMMENDED HOBBIES</div>
+<div class="hobby-list" id="hobbies"></div>
+<p>이 결과는 답변을 바탕으로 한 취향 추천이며, 실제 적성이나 능력을 확정하는 검사는 아닙니다.</p>
+<button onclick="restart()">다시 검사하기 ↻</button>
+</div>
+</section>
+</main>
+
+<footer>FIND YOUR HOBBY · PERSONAL PROJECT</footer>
+
+<script>
+const questions=[
+["새로운 주말이 시작됐다. 가장 하고 싶은 일은?",["새로운 지식을 찾아 공부하기","무언가 직접 만들어 보기","밖에 나가 몸을 움직이기","친구들과 만나기"],["탐구형","창작형","활동형","소통형"]],
+["새로운 장소에서 가장 눈에 띄는 것은?",["역사와 특징","독특한 디자인","체험할 수 있는 활동","그곳의 사람들"],["탐구형","감성형","도전형","소통형"]],
+["새로운 것을 배운다면?",["코딩과 과학","그림과 악기","운동과 스포츠","사람들과 함께하는 활동"],["탐구형","창작형","활동형","소통형"]],
+["자유 시간이 생긴다면?",["궁금했던 주제 알아보기","작품 만들기","새로운 장소 방문하기","음악이나 책 즐기기"],["탐구형","창작형","도전형","감성형"]],
+["팀 프로젝트에서 맡고 싶은 역할은?",["자료 조사와 분석","디자인과 아이디어","직접 실행하기","의견 조율하기"],["탐구형","창작형","도전형","소통형"]],
+["새로운 취미에서 가장 중요한 것은?",["지식을 얻는 것","결과물을 만드는 것","직접 경험하는 것","다른 사람과 즐기는 것"],["탐구형","창작형","활동형","소통형"]],
+["가장 관심이 가는 콘텐츠는?",["과학과 기술","예술과 음악","여행과 스포츠","일상과 이야기"],["탐구형","창작형","도전형","감성형"]],
+["어려운 문제를 만났을 때?",["원인을 분석한다","새로운 방식으로 접근한다","일단 시도한다","사람들과 함께 해결한다"],["탐구형","창작형","도전형","소통형"]],
+["가장 만족스러운 순간은?",["새로운 사실을 알아냈을 때","작품을 완성했을 때","목표를 달성했을 때","좋은 추억을 만들었을 때"],["탐구형","창작형","도전형","소통형"]],
+["휴식 시간에는?",["책이나 자료 읽기","사진이나 그림 그리기","산책이나 운동","음악 감상하기"],["탐구형","창작형","활동형","감성형"]],
+["새로운 경험을 시작할 때?",["먼저 충분히 알아본다","나만의 방식으로 해본다","일단 도전한다","다른 사람과 함께한다"],["탐구형","창작형","도전형","소통형"]],
+["앞으로 도전하고 싶은 것은?",["전문 지식 배우기","예술과 창작 활동","새로운 스포츠와 여행","나만의 여유로운 시간"],["탐구형","창작형","도전형","감성형"]]
+];
+
+const data={
+"탐구형":["호기심으로 세상을 알아가는 사람","새로운 지식을 배우고 원리를 이해하는 과정에서 즐거움을 느낍니다.",[
+["프로그래밍","코드를 작성하며 문제를 해결할 수 있습니다."],
+["천문 관측","별과 우주를 관찰할 수 있습니다."],
+["과학 실험","과학 원리를 직접 확인할 수 있습니다."],
+["퍼즐","논리적인 사고를 활용할 수 있습니다."],
+["전자기기 제작","기술을 배우고 결과물을 만들 수 있습니다."]]],
+"창작형":["아이디어를 현실로 만드는 사람","자신만의 생각을 표현하고 새로운 결과물을 만드는 것을 좋아합니다.",[
+["그림 그리기","생각과 감정을 자유롭게 표현할 수 있습니다."],
+["악기 연주","음악을 배우고 연주할 수 있습니다."],
+["사진 촬영","일상의 순간을 기록할 수 있습니다."],
+["도자기 공예","직접 작품을 만들어 볼 수 있습니다."],
+["영상 편집","새로운 콘텐츠를 만들 수 있습니다."]]],
+"활동형":["움직임 속에서 즐거움을 찾는 사람","몸을 움직이고 에너지를 발산하는 활동을 선호합니다.",[
+["배드민턴","운동의 재미를 느낄 수 있습니다."],
+["자전거","새로운 길을 달릴 수 있습니다."],
+["등산","자연 속에서 성취감을 느낄 수 있습니다."],
+["수영","전신을 활용하는 운동입니다."],
+["축구","팀원들과 협력할 수 있습니다."]]],
+"소통형":["사람들과 함께할 때 빛나는 사람","다른 사람과 의견을 나누고 함께하는 활동을 좋아합니다.",[
+["보드게임","사람들과 전략을 세울 수 있습니다."],
+["봉사활동","함께 의미 있는 경험을 할 수 있습니다."],
+["댄스","함께 연습하고 배울 수 있습니다."],
+["독서 모임","책에 대한 생각을 나눌 수 있습니다."],
+["단체 스포츠","협력하는 재미를 느낄 수 있습니다."]]],
+"감성형":["일상의 작은 순간을 즐기는 사람","분위기와 감각을 중요하게 생각하며 여유로운 시간을 좋아합니다.",[
+["음악 감상","자신만의 시간을 즐길 수 있습니다."],
+["독서","새로운 이야기와 생각을 경험할 수 있습니다."],
+["식물 키우기","식물을 돌보며 변화를 관찰할 수 있습니다."],
+["사진 촬영","일상의 순간을 기록할 수 있습니다."],
+["카페 탐방","다양한 공간과 분위기를 경험할 수 있습니다."]]],
+"도전형":["새로운 경험을 두려워하지 않는 사람","새로운 경험과 목표에 흥미를 느낍니다.",[
+["클라이밍","새로운 목표에 도전할 수 있습니다."],
+["여행","낯선 장소와 문화를 경험할 수 있습니다."],
+["캠핑","자연 속에서 새로운 경험을 쌓을 수 있습니다."],
+["러닝","자신만의 목표를 세울 수 있습니다."],
+["외국어 배우기","새로운 언어와 문화를 배울 수 있습니다."]]]
+};
+
+let current=0;
+let answers=[];
+
+function show(id){
+["home","quiz","result"].forEach(x=>{
+document.getElementById(x).classList.toggle("hidden",x!==id);
+});
+window.scrollTo(0,0);
+}
+
+function startQuiz(){
+current=0;
+answers=[];
+show("quiz");
+render();
+}
+
+function render(){
+let q=questions[current];
+let p=Math.round((current+1)/questions.length*100);
+document.getElementById("number").textContent="QUESTION "+String(current+1).padStart(2,"0")+" / 12";
+document.getElementById("percent").textContent=p+"%";
+document.getElementById("bar").style.width=p+"%";
+document.getElementById("question").textContent=q[0];
+let area=document.getElementById("options");
+area.innerHTML="";
+q[1].forEach((label,i)=>{
+let b=document.createElement("button");
+b.className="option"+(answers[current]===i?" selected":"");
+b.textContent=String.fromCharCode(65+i)+". "+label;
+b.onclick=()=>{
+answers[current]=i;
+render();
+};
+area.appendChild(b);
+});
+document.getElementById("next").disabled=answers[current]===undefined;
+document.getElementById("next").textContent=current===11?"결과 확인하기 →":"다음 →";
+}
+
+function next(){
+if(answers[current]===undefined)return;
+if(current<11){current++;render();}
+else result();
+}
+
+function previous(){
+if(current>0){current--;render();}
+else show("home");
+}
+
+function result(){
+let scores={};
+Object.keys(data).forEach(type=>scores[type]=0);
+answers.forEach((answer,i)=>{
+let type=questions[i][2][answer];
+scores[type]++;
+});
+let type=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
+let d=data[type];
+document.getElementById("type").textContent=type;
+document.getElementById("title").textContent=d[0];
+document.getElementById("description").textContent=d[1];
+let area=document.getElementById("hobbies");
+area.innerHTML="";
+d[2].forEach((h,i)=>{
+let div=document.createElement("div");
+div.className="hobby";
+let tag=document.createElement("div");
+tag.className="tag";
+tag.textContent="RECOMMENDATION 0"+(i+1);
+let title=document.createElement("h3");
+title.textContent=h[0];
+let desc=document.createElement("p");
+desc.textContent=h[1];
+div.append(tag,title,desc);
+area.appendChild(div);
+});
+show("result");
+}
+
+function restart(){startQuiz();}
+</script>
+</body>
+</html>
